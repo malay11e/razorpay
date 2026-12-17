@@ -28,6 +28,7 @@ public class VaultCard {
     private String expiryYear;
     @Column(nullable = false)
     private String cardHolderName;
+    
     private LocalDateTime deletedAt;
 
 

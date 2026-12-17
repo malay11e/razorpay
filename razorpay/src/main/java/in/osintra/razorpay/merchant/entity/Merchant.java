@@ -20,7 +20,7 @@ public class Merchant {
     private String contactNumber;
     @Column(length = 50)
     @Enumerated(EnumType.STRING)
-    private BusinessType BusinessType;
+    private BusinessType businessType;
     @Column(length = 200)
     private String businessName;
     @Column(length = 200)

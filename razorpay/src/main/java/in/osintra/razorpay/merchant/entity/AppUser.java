@@ -18,7 +18,6 @@ public class AppUser {
     @Column(nullable = false)
     private String passwordHash;
 
-    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private String role;
 }

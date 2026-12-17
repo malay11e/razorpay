@@ -21,6 +21,8 @@ public class OrderRecord {
     @Embedded
     private Money amount;
 
+    @Enumerated(EnumType.STRING)
+    @Column(length = 30)
     private OrderStatus orderStatus;
     private Integer attempts;
 

@@ -29,7 +29,8 @@ public class Payment {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
     private PaymentStatus status;
-    @Column(nullable = false)
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 30)
     private PaymentMethod method;
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(name="method_details", columnDefinition = "jsonb")
