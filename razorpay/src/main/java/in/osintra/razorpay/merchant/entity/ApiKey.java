@@ -2,11 +2,17 @@ package in.osintra.razorpay.merchant.entity;
 
 import in.osintra.razorpay.common.enums.Environment;
 import jakarta.persistence.*;
+import lombok.*;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Entity
+@Getter
+@Setter
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
 @Table(name = "api_key")
 public class ApiKey {
     @Id

@@ -1,10 +1,16 @@
 package in.osintra.razorpay.merchant.entity;
 
 import jakarta.persistence.*;
+import lombok.*;
 
 import java.util.UUID;
 
 @Entity
+@Getter
+@Setter
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
 @Table(name = "merchant_webhook_config")
 public class MerchantWebhookConfig {
     @Id

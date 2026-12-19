@@ -3,10 +3,16 @@ package in.osintra.razorpay.merchant.entity;
 import in.osintra.razorpay.common.enums.BusinessType;
 import in.osintra.razorpay.common.enums.MerchantStatus;
 import jakarta.persistence.*;
+import lombok.*;
 
 import java.util.UUID;
 
 @Entity
+@Getter
+@Setter
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
 @Table(name = "merchant", schema ="public")
 public class Merchant {
     @Id

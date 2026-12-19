@@ -1,10 +1,17 @@
 package in.osintra.razorpay.merchant.entity;
 
+import in.osintra.razorpay.common.enums.UserRole;
 import jakarta.persistence.*;
+import lombok.*;
 
 import java.util.UUID;
 
 @Entity
+@Getter
+@Setter
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
 @Table(name = "app_user")
 public class AppUser {
     @Id
@@ -19,5 +26,5 @@ public class AppUser {
     private String passwordHash;
 
     @Column(nullable = false)
-    private String role;
+    private UserRole role;
 }
