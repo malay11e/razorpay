@@ -13,7 +13,7 @@ import java.util.UUID;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Table(name = "api_key")
+@Table(schema = "public",name = "api_key")
 public class ApiKey {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -25,10 +25,14 @@ public class ApiKey {
     private String keyId;
     @Column(nullable = false, length = 200)
     private String keySecretHash;
+    @Column(length = 200)
+    private String previousKeySecretHashl
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private Environment environment;
+
     @Column(nullable = false)
+    @Builder.Default
     private boolean enabled = true;
 
     private LocalDateTime lastUsedAt;
