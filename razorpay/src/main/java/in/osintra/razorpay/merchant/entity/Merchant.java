@@ -13,7 +13,9 @@ import java.util.UUID;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Table(name = "merchant", schema ="public")
+@Table(name = "merchant", schema ="public", indexes = {
+        @Index(name = "idx_merchant_status", columnList = "status")
+})
 public class Merchant {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

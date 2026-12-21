@@ -9,6 +9,8 @@ import in.osintra.razorpay.payment.dto.response.OrderResponse;
 import in.osintra.razorpay.payment.dto.response.PaymentResponse;
 import in.osintra.razorpay.payment.entity.OrderRecord;
 import in.osintra.razorpay.payment.entity.Payment;
+import in.osintra.razorpay.payment.mapper.IOrderMapper;
+import in.osintra.razorpay.payment.mapper.IPaymentMapper;
 import in.osintra.razorpay.payment.repository.IOrderRecordRepository;
 import in.osintra.razorpay.payment.repository.IPaymentRepository;
 import lombok.RequiredArgsConstructor;
@@ -26,8 +28,12 @@ import java.util.UUID;
 @Slf4j
 @Transactional(readOnly = true)
 public class OrderServiceImpl implements IOrderService {
+
     private final IOrderRecordRepository orderRecordRepository;
     private final IPaymentRepository paymentRepository;
+    private final IPaymentMapper paymentMapper;
+    private final IOrderMapper orderMapper;
+
     @Value("${payment.order.default-order-expiry-minutes:30}")
     private int defaultExpiryMinutes;
     @Override
@@ -48,18 +54,14 @@ public class OrderServiceImpl implements IOrderService {
                 .expiresAt(createOrderRequest.expiresAt() != null ? createOrderRequest.expiresAt() :
                         LocalDateTime.now().plusMinutes(defaultExpiryMinutes))
                 .build();
-        return new OrderResponse(orderRecord.getId(), orderRecord.getMerchantId(), orderRecord.getReceipt(), orderRecord.getAmount(),
-                orderRecord.getOrderStatus(), orderRecord.getAttempts(), orderRecord.getNotes(), orderRecord.getExpiresAt(), null);
+        return orderMapper.toResponse(orderRecord);
     }
 
     @Override
     public OrderResponse getById(UUID merchantId, UUID orderId) {
         OrderRecord orderRecord = orderRecordRepository.findByIdAndMerchantId(orderId, merchantId)
                 .orElseThrow(() -> new ResourceNotFoundException("ORDER_NOT_FOUND",orderId));
-
-        return new OrderResponse(orderRecord.getId(), orderRecord.getMerchantId(), orderRecord.getReceipt(),
-                orderRecord.getAmount(), orderRecord.getOrderStatus(), orderRecord.getAttempts(),
-                orderRecord.getNotes(), orderRecord.getExpiresAt(), null);
+        return orderMapper.toResponse(orderRecord);
     }
 
     @Override
@@ -73,20 +75,14 @@ public class OrderServiceImpl implements IOrderService {
         orderRecord.setOrderStatus(OrderStatus.CANCELLED);
         orderRecord = orderRecordRepository.save(orderRecord);
 
-        return new OrderResponse(orderRecord.getId(), orderRecord.getMerchantId(), orderRecord.getReceipt(), orderRecord.getAmount(),
-                orderRecord.getOrderStatus(), orderRecord.getAttempts(), orderRecord.getNotes(), orderRecord.getExpiresAt(), null);
+        return orderMapper.toResponse(orderRecord);
     }
 
     @Override
     public List<PaymentResponse> listPayments(UUID merchantId, UUID orderId) {
         OrderRecord orderRecord = orderRecordRepository.findByIdAndMerchantId(orderId, merchantId)
                 .orElseThrow(() -> new ResourceNotFoundException("ORDER_NOT_FOUND",orderId));
-        List<PaymentResponse> paymentList = paymentRepository.findByOrder_Id(orderRecord.getId()).stream()
-                .map(payment -> new PaymentResponse(payment.getId(), payment.getOrder().getId(), payment.getMerchant_id(),
-                        payment.getAmount(), payment.getStatus(), payment.getMethod(), payment.getMethodDetails(),
-                        null, null, payment.getBankReference(), payment.getErrorCode(), payment.getErrorDescription(),
-                        null, payment.getCapturedAt(), null))
-                .toList();
-        return paymentList;
+        List<Payment> paymentList = paymentRepository.findByOrder_Id(orderRecord.getId());
+        return paymentMapper.toResponseList(paymentList);
     }
 }

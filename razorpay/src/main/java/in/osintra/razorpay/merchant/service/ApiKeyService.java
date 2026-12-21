@@ -7,6 +7,7 @@ import in.osintra.razorpay.merchant.dto.response.ApiKeyCreateResponse;
 import in.osintra.razorpay.merchant.dto.response.ApiKeyResponse;
 import in.osintra.razorpay.merchant.entity.ApiKey;
 import in.osintra.razorpay.merchant.entity.Merchant;
+import in.osintra.razorpay.merchant.mapper.IApiKeyMapper;
 import in.osintra.razorpay.merchant.repository.IApiKeyRepository;
 import in.osintra.razorpay.merchant.repository.IMerchantRepository;
 import lombok.RequiredArgsConstructor;
@@ -26,7 +27,7 @@ import java.util.UUID;
 public class ApiKeyService implements IApiKeyService {
     private final IMerchantRepository merchantRepository;
     private final IApiKeyRepository apiKeyRepository;
-
+    private final IApiKeyMapper apiKeyMapper;
 
     @Override
     @Transactional
@@ -35,7 +36,7 @@ public class ApiKeyService implements IApiKeyService {
                 .orElseThrow(() -> new ResourceNotFoundException("merchant", merchantId));
 
         String keyId = "rzp_" + request.environment().name().toUpperCase() + RandomizerUtil.randomBase64(24);
-        String rawSecret = RandomizerUtil.randomBase64(40); //TODO: replace with cryptographic random hex
+        String rawSecret = RandomizerUtil.randomBase64(40);
         ApiKey apiKey = ApiKey.builder()
                 .merchant(merchant)
                 .keyId(keyId)
@@ -50,16 +51,13 @@ public class ApiKeyService implements IApiKeyService {
 
     @Override
     public List<ApiKeyResponse> listByMerchant(UUID merchantId) {
-        return apiKeyRepository.findByMerchant_Id(merchantId).stream()
-                .map(apikey -> new ApiKeyResponse(
-                        apikey.id(),apikey.keyId(), apikey.environment(),apikey.enabled(), apikey.lastUsedAt(),
-                        apikey.createdAt())).toList();
+        return apiKeyMapper.toResponseList(apiKeyRepository.findByMerchant_Id(merchantId));
     }
 
     @Override
     @Transactional
     public void revoke(UUID merchantId, UUID keyId) {
-        Optional<ApiKey> apiKey = apiKeyRepository.findByMerchant_IdAndKeyId(merchantId, keyId);
+        Optional<ApiKey> apiKey = apiKeyRepository.findByMerchant_IdAndId(merchantId, keyId);
         if(apiKey.isEmpty()) {
             throw new ResourceNotFoundException("apikey",keyId);
         }
@@ -69,7 +67,7 @@ public class ApiKeyService implements IApiKeyService {
 
     @Override
     public ApiKeyCreateResponse rotateKey(UUID merchantId, UUID keyId) {
-        ApiKey apiKey = apiKeyRepository.findByMerchant_IdAndKeyId(merchantId, keyId)
+        ApiKey apiKey = apiKeyRepository.findByMerchant_IdAndId(merchantId, keyId)
                 .orElseThrow(() -> new ResourceNotFoundException("apikey", keyId));
         String rawSecret = RandomizerUtil.randomBase64(40);
         apiKey.setPreviousKeySecretHash(apiKey.getKeySecretHash());

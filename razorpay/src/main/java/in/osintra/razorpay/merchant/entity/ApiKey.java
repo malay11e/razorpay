@@ -13,7 +13,10 @@ import java.util.UUID;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Table(schema = "public",name = "api_key")
+@Table(schema = "public",name = "api_key",
+        indexes = {
+            @Index(name = "idx_api_key_merchant_env", columnList = "merchant_id, environment, enabled")
+})
 public class ApiKey {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
