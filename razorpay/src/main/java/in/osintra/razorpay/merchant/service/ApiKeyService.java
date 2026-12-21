@@ -72,7 +72,7 @@ public class ApiKeyService implements IApiKeyService {
         ApiKey apiKey = apiKeyRepository.findByMerchant_IdAndKeyId(merchantId, keyId)
                 .orElseThrow(() -> new ResourceNotFoundException("apikey", keyId));
         String rawSecret = RandomizerUtil.randomBase64(40);
-        apiKey.setPreviousKeySecretHashl(apiKey.getKeySecretHash());
+        apiKey.setPreviousKeySecretHash(apiKey.getKeySecretHash());
         apiKey.setKeySecretHash(rawSecret); //TODO: encode with BCryptPassWordEncoder
         apiKey.setRotatedAt(LocalDateTime.now());
         apiKey.setGracePeriodExpiresAt(LocalDateTime.now().plusHours(24));
