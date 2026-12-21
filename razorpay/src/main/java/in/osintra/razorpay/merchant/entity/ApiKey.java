@@ -1,5 +1,6 @@
 package in.osintra.razorpay.merchant.entity;
 
+import in.osintra.razorpay.common.entity.BaseEntity;
 import in.osintra.razorpay.common.enums.Environment;
 import jakarta.persistence.*;
 import lombok.*;
@@ -17,7 +18,7 @@ import java.util.UUID;
         indexes = {
             @Index(name = "idx_api_key_merchant_env", columnList = "merchant_id, environment, enabled")
 })
-public class ApiKey {
+public class ApiKey extends BaseEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;

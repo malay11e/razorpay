@@ -1,5 +1,6 @@
 package in.osintra.razorpay.payment.entity;
 
+import in.osintra.razorpay.common.entity.BaseEntity;
 import in.osintra.razorpay.common.entity.Money;
 import in.osintra.razorpay.common.enums.PaymentMethod;
 import in.osintra.razorpay.common.enums.PaymentStatus;
@@ -18,8 +19,11 @@ import java.util.UUID;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Table(name="payment")
-public class Payment {
+@Table(name="payment", indexes = {
+        @Index(name = "idx_payment_order_id", columnList = "order_id"),
+        @Index(name = "idx_payment_merchant_id", columnList = "merchant_id")
+})
+public class Payment extends BaseEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
