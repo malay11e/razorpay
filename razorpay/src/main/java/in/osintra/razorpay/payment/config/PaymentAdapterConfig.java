@@ -1,7 +1,6 @@
-package in.osintra.razorpay.payment;
+package in.osintra.razorpay.payment.config;
 
 import in.osintra.razorpay.common.enums.PaymentMethod;
-import in.osintra.razorpay.payment.entity.Payment;
 import in.osintra.razorpay.payment.gateway.IPaymentAdapter;
 import in.osintra.razorpay.payment.gateway.adapter.CardPaymentAdapter;
 import in.osintra.razorpay.payment.gateway.adapter.NetBankingAdapter;

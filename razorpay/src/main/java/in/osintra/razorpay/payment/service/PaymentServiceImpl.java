@@ -10,6 +10,8 @@ import in.osintra.razorpay.payment.entity.OrderRecord;
 import in.osintra.razorpay.payment.entity.Payment;
 import in.osintra.razorpay.payment.gateway.PaymentGatewayRouter;
 import in.osintra.razorpay.payment.gateway.dto.PaymentRequest;
+import in.osintra.razorpay.payment.gateway.dto.PaymentResult;
+import in.osintra.razorpay.payment.mapper.IPaymentMapper;
 import in.osintra.razorpay.payment.repository.IOrderRecordRepository;
 import in.osintra.razorpay.payment.repository.IPaymentRepository;
 import lombok.RequiredArgsConstructor;
@@ -28,6 +30,7 @@ public class PaymentServiceImpl implements IPaymentService {
     private final IOrderRecordRepository orderRecordRepository;
     private final IPaymentRepository paymentRepository;
     private final PaymentGatewayRouter paymentGatewayRouter;
+    private final IPaymentMapper paymentMapper;
 
     @Override
     @Transactional
@@ -56,7 +59,19 @@ public class PaymentServiceImpl implements IPaymentService {
         PaymentRequest paymentRequest = new PaymentRequest(payment.getId(), request.orderId(), merchantId,
                 orderRecord.getAmount(), request.method(), request.methodDetails());
 
-        paymentGatewayRouter.intiate(paymentRequest);
-        return null;
+        PaymentResult paymentResult = paymentGatewayRouter.intiate(paymentRequest);
+        switch (paymentResult) {
+            case PaymentResult.Pending pending -> {
+                payment.setProcessorReference(pending.registrationRef());
+            }
+            case PaymentResult.Failure(String errorCode, String errorDescription) -> {
+                payment.setStatus(PaymentStatus.FAILED);
+                payment.setErrorCode(errorCode);
+                payment.setErrorDescription(errorDescription);
+            }
+        }
+        payment = paymentRepository.save(payment);
+        orderRecord = orderRecordRepository.save(orderRecord);
+        return paymentMapper.toResponse(payment);
     }
 }

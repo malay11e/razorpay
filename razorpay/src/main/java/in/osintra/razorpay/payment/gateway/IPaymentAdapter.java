@@ -1,7 +1,8 @@
 package in.osintra.razorpay.payment.gateway;
 
 import in.osintra.razorpay.payment.gateway.dto.PaymentRequest;
+import in.osintra.razorpay.payment.gateway.dto.PaymentResult;
 
 public interface IPaymentAdapter {
-    void intiate(PaymentRequest request);
+    PaymentResult intiate(PaymentRequest request);
 }
