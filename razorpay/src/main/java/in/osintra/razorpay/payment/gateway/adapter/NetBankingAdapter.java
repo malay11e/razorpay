@@ -11,6 +11,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
+import java.util.UUID;
+
 @Component
 @Slf4j
 @RequiredArgsConstructor
@@ -31,9 +33,13 @@ public class NetBankingAdapter implements IPaymentAdapter {
                 case PaymentProcessorResponse.Success success -> new PaymentResult.Success(success.bankReference());
             };
         } catch (Exception e) {
-
-            throw new RuntimeException(e);
-
+            log.warn("Netbanking failed , paymentId : {}", request.paymentId());
+            return new PaymentResult.Failure("NBK_FAILED", e.getMessage());
         }
+    }
+
+    @Override
+    public PaymentResult capture(UUID paymentId) {
+        return new PaymentResult.Success("NBK_REFERNCE");
     }
 }

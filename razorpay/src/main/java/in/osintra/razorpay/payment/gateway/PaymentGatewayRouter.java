@@ -8,6 +8,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
 
 import java.util.Map;
+import java.util.UUID;
 
 @Component
 @RequiredArgsConstructor
@@ -16,6 +17,11 @@ public class PaymentGatewayRouter {
 
     public PaymentResult intiate(PaymentRequest request) {
         IPaymentAdapter adapter = paymentAdapterMap.get(request.method());
-       return adapter.intiate(request);
+        return adapter.intiate(request);
+    }
+
+    public PaymentResult capture(PaymentMethod method, UUID paymentId) {
+        IPaymentAdapter adapter = paymentAdapterMap.get(method);
+        return adapter.capture(paymentId);
     }
 }
