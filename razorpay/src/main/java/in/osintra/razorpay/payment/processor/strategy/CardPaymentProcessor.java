@@ -4,22 +4,32 @@ import in.osintra.razorpay.common.util.RandomizerUtil;
 import in.osintra.razorpay.payment.processor.IPaymentProcessor;
 import in.osintra.razorpay.payment.processor.dto.PaymentProcessorRequest;
 import in.osintra.razorpay.payment.processor.dto.PaymentProcessorResponse;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
 
+@Service
+@Slf4j
 public class CardPaymentProcessor implements IPaymentProcessor {
+    private final String PAN_CARD_DECLINED = "400000000002";
+    private final String PAN_CARD_EXPIRED = "400000000002";
+
     @Override
     public PaymentProcessorResponse charge(PaymentProcessorRequest request) {
-        final String VPA_CODE_FAIL = "fail@axis";
+        String pan = request.pan();
 
-        String bankCode = request.methodDetails() != null ? request.methodDetails().get("BANK").toString() : null;
-        // simulation
-        if(VPA_CODE_FAIL.equals(bankCode)) {
-            return new PaymentProcessorResponse.Failure("VPA_REJECTED",
-                    "Banked rejected the transaction registration");
+        if(PAN_CARD_DECLINED.equals(pan)) {
+            log.warn("Card Declined");
+            return new PaymentProcessorResponse.Failure("CARD_DECLINED",
+                    "Card declined by bank");
+        }
+        if(PAN_CARD_EXPIRED.equals(pan)) {
+            log.warn("Pan card expired");
+            return new PaymentProcessorResponse.Failure("CARD_EXPIRED",
+                    "Card has been expired");
         }
         String processorRef = "UPI_PROCESSOR" + RandomizerUtil.randomBase64(16);
-        String redirectRef = "http://REDIRECT_BANK.com/" + processorRef;
 
-        return new PaymentProcessorResponse.Success(processorRef, redirectRef);
+        return new PaymentProcessorResponse.Pending(processorRef);
     }
 
 }

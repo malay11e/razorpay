@@ -1,7 +1,12 @@
 package in.osintra.razorpay.vault.service;
 
+import in.osintra.razorpay.common.entity.Money;
 import in.osintra.razorpay.common.enums.CardBrand;
+import in.osintra.razorpay.common.exceptions.ResourceNotFoundException;
 import in.osintra.razorpay.common.util.RandomizerUtil;
+import in.osintra.razorpay.payment.processor.PaymentProcessorRouter;
+import in.osintra.razorpay.payment.processor.dto.PaymentProcessorRequest;
+import in.osintra.razorpay.payment.processor.dto.PaymentProcessorResponse;
 import in.osintra.razorpay.vault.config.VaultEncryptionConfig;
 import in.osintra.razorpay.vault.dto.request.TokenizeRequest;
 import in.osintra.razorpay.vault.dto.response.TokenizeResponse;
@@ -20,6 +25,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.Map;
 import java.util.UUID;
 
 @Service
@@ -30,6 +37,7 @@ public class VaultServiceImpl implements IVaultService {
     private final IVaultCardRepository vaultCardRepository;
     private final ICardTokenRepository cardTokenRepository;
     private final BytesEncryptor dekEncryptor;
+    private final PaymentProcessorRouter paymentProcessorRouter;
 
     @Override
     @Transactional
@@ -64,6 +72,32 @@ public class VaultServiceImpl implements IVaultService {
 
         cardToken = cardTokenRepository.save(cardToken);
         return new TokenizeResponse(token, lastFour, cardBrand, request.expiryMonth(), request.expiryYear());
+    }
+
+    @Override
+    public PaymentProcessorResponse charge(UUID paymentId,String token, Money amount, Map<String, Object> methodDetails) {
+        CardToken cardToken = cardTokenRepository.findByTokenAndRevokedAtIsNull(token).orElseThrow(
+                () -> new ResourceNotFoundException("CardToken", token));
+        VaultCard vaultCard = cardToken.getVaultCard();
+        byte[] panBytes = null;
+        try {
+            byte[] dek = dekEncryptor.decrypt(vaultCard.getEncryptedDek());
+            panBytes = VaultEncryptionConfig.panEncryptor(dek).decrypt(vaultCard.getEncryptedPan());
+            String pan = new String(panBytes, StandardCharsets.UTF_8);
+
+            String expiry = vaultCard.getExpiryMonth() + "/" + vaultCard.getExpiryYear();
+
+            PaymentProcessorRequest paymentProcessorRequest = PaymentProcessorRequest
+                    .card(paymentId, pan, expiry, amount, methodDetails);
+            log.info("Vault charge registered, token = {}", token.substring(0, 4));
+            Arrays.fill(panBytes, (byte) 0);
+            return paymentProcessorRouter.charge(paymentProcessorRequest);
+        } catch (Exception e) {
+            log.warn("Vault Charge Failed, token={}****", token.substring(0,4));
+            return new PaymentProcessorResponse.Failure("VAULT_CHARGE_FAILED", e.getMessage());
+        } finally {
+            if(panBytes != null) Arrays.fill(panBytes, (byte) 0 );
+        }
     }
 
     private CardBrand detectBrand(String pan) {
